@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Git na prática, com desenhos</title>
+<meta name="claude:search" content="Manual interativo de Git e GitHub em português para iniciantes. Tem simulador dos quatro lugares do código (pasta, staging, repositório local, GitHub), laboratório visual de branches e merge, guia de como desfazer erros e uma cola de comandos. Visual colorido, funciona como aula.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f7f7f4;--fg:#1d1d1b;--mut:#5d5d58;--card:#fff;--bd:#dcdcd4;--w:#b45309;--s:#1d6fd1;--l:#15803d;--r:#7e3ac1;--d:#c4281c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161614;--fg:#eeeee9;--mut:#a5a59d;--card:#21211e;--bd:#3a3a35;--w:#f59e3b;--s:#5aa2ff;--l:#4ade80;--r:#b98cf5;--d:#ff6b5e}}
+:root[data-theme="dark"]{--bg:#161614;--fg:#eeeee9;--mut:#a5a59d;--card:#21211e;--bd:#3a3a35;--w:#f59e3b;--s:#5aa2ff;--l:#4ade80;--r:#b98cf5;--d:#ff6b5e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2rem;margin:.2em 0}h2{font-size:1.35rem;margin:0 0 .3em}
+p{margin:.4em 0}.mut{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:18px 0}
+code,.cmd{font-family:ui-monospace,Consolas,monospace;font-size:.88em}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pill{padding:3px 11px;border-radius:99px;font-weight:600;font-size:.85rem;border:1.5px solid}
+.cw{color:var(--w);border-color:var(--w);background:color-mix(in srgb,var(--w) 13%,transparent)}
+.cs{color:var(--s);border-color:var(--s);background:color-mix(in srgb,var(--s) 13%,transparent)}
+.cl{color:var(--l);border-color:var(--l);background:color-mix(in srgb,var(--l) 13%,transparent)}
+.cr{color:var(--r);border-color:var(--r);background:color-mix(in srgb,var(--r) 13%,transparent)}
+.cd{color:var(--d);border-color:var(--d);background:color-mix(in srgb,var(--d) 13%,transparent)}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+@media(max-width:700px){.zones{grid-template-columns:1fr 1fr}}
+.z{border:2px solid;border-radius:12px;padding:10px;min-height:120px;position:relative;transition:box-shadow .2s}
+.z h3{margin:0 0 6px;font-size:.9rem}.z small{display:block;color:var(--mut);font-size:.75rem;margin-bottom:6px}
+.z.on{box-shadow:0 0 0 4px color-mix(in srgb,currentColor 35%,transparent)}
+.chip{display:inline-block;margin:2px;padding:2px 8px;border-radius:6px;border:1.5px solid;font:600 .78rem ui-monospace,Consolas,monospace}
+.cm{display:inline-block;margin:3px;width:38px;height:38px;line-height:34px;text-align:center;border-radius:50%;border:2px solid var(--l);background:color-mix(in srgb,var(--l) 18%,transparent);font:700 .78rem ui-monospace,monospace;color:var(--fg)}
+.cm.only{border-style:dashed;border-color:var(--d)}
+.z em{color:var(--mut);font-size:.8rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,select,input{font:inherit;font-size:.9rem;padding:7px 12px;border-radius:8px;border:1.5px solid var(--bd);background:var(--bg);color:var(--fg)}
+button{cursor:pointer;font-weight:600;font-family:ui-monospace,Consolas,monospace}
+button:hover{border-color:var(--fg)}
+button.b-w{border-color:var(--w);color:var(--w)}button.b-s{border-color:var(--s);color:var(--s)}button.b-l{border-color:var(--l);color:var(--l)}button.b-r{border-color:var(--r);color:var(--r)}button.b-d{border-color:var(--d);color:var(--d)}
+.msg{border-left:5px solid var(--s);background:color-mix(in srgb,var(--s) 10%,transparent);padding:9px 12px;border-radius:6px;min-height:3.2em}
+.msg.err{border-color:var(--d);background:color-mix(in srgb,var(--d) 10%,transparent)}
+.scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+.term{background:#111;color:#cfe;border-radius:8px;padding:8px 12px;font:.82rem/1.5 ui-monospace,monospace;min-height:4em;white-space:pre-wrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.row{grid-template-columns:1fr}}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.cc{border:2px solid;border-radius:12px;padding:10px 12px}.cc h3{margin:0 0 6px;font-size:1rem}
+.cc div{display:flex;gap:8px;justify-content:space-between;padding:3px 0;border-top:1px dashed var(--bd);font-size:.85rem}
+.cc div code{color:var(--fg);font-weight:700}.cc div span{color:var(--mut);text-align:right}
+.ten{counter-reset:n;columns:2;gap:16px}@media(max-width:700px){.ten{columns:1}}
+.ten div{break-inside:avoid;padding:4px 0}.ten div:before{counter-increment:n;content:counter(n);display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--s);color:#fff;font-weight:700;font-size:.78rem;margin-right:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌿 Git na prática, com desenhos</h1>
+<p class="mut">Manual para consultar e para ensinar. Tudo abaixo é interativo: clique nos botões e veja o Git “por dentro”. Nada aqui mexe no seu computador.</p>
+<div class="legend">
+<span class="pill cw">Pasta de trabalho</span><span class="pill cs">Staging</span><span class="pill cl">Repositório local</span><span class="pill cr">GitHub (remoto)</span><span class="pill cd">Perigo</span>
+</div>
+<p class="mut">As cores têm o mesmo papel no guia inteiro: amarelo = onde você edita, azul = preparado, verde = salvo no histórico, roxo = na nuvem, vermelho = cuidado.</p>
+
+<section id="s1">
+<h2>1. Os 4 lugares onde seu código vive</h2>
+<p>Quase toda dúvida de Git some quando você entende isto: o código viaja por 4 lugares. Cada comando é uma seta entre eles. Experimente na ordem: <b>editar → add → commit → push</b>.</p>
+<div class="zones">
+<div class="z cw"><h3>① Pasta de trabalho</h3><small>onde você edita no VS Code</small><div id="z0"></div></div>
+<div class="z cs"><h3>② Staging</h3><small>“caixa” do que vai no próximo commit</small><div id="z1"></div></div>
+<div class="z cl"><h3>③ Repositório local</h3><small>histórico salvo no seu PC</small><div id="z2"></div></div>
+<div class="z cr"><h3>④ GitHub</h3><small>cópia na nuvem, compartilhada</small><div id="z3"></div></div>
+</div>
+<div class="btns">
+<button class="b-w" onclick="a1('edit')">✎ editar arquivo</button>
+<button class="b-s" onclick="a1('add')">git add .</button>
+<button class="b-l" onclick="a1('commit')">git commit</button>
+<button class="b-r" onclick="a1('push')">git push</button>
+<button class="b-r" onclick="a1('pull')">git pull</button>
+<button onclick="a1('mate')">👤 colega envia commit ao GitHub</button>
+<button onclick="reset1()">↺ reiniciar</button>
+</div>
+<div id="m1" class="msg"></div>
+<p class="mut">Círculos tracejados em vermelho são commits que existem só de um lado. Tente: clique em “colega envia…” e depois em <code>git push</code>.</p>
+</section>
+
+<section id="s2">
+<h2>2. Laboratório de branches</h2>
+<p>Branch é só uma <b>etiqueta móvel</b> apontando para um commit. Crie branches, faça commits, troque de branch e faça <code>merge</code>: o desenho se atualiza sozinho. Cada cor de linha é uma branch.</p>
+<div class="btns">
+<button class="b-l" onclick="a2('commit')">git commit</button>
+<input id="nb" placeholder="nome-da-branch" size="16" value="feature-a">
+<button class="b-s" onclick="a2('new')">git switch -c</button>
+<select id="sw"></select><button class="b-s" onclick="a2('sw')">git switch</button>
+<select id="mg"></select><button class="b-r" onclick="a2('merge')">git merge</button>
+<button onclick="reset2()">↺ reiniciar</button>
+</div>
+<div class="scroll"><svg id="g" role="img" aria-label="Grafo de commits e branches"></svg></div>
+<div class="row" style="margin-top:10px">
+<div><b>O que aconteceu</b><div id="m2" class="msg"></div></div>
+<div><b>Terminal</b><div id="t2" class="term"></div></div>
+</div>
+<p style="margin-top:10px"><b>git log --oneline</b> (calculado a partir do desenho):</p>
+<div id="lg" class="term"></div>
+<p class="mut">Teste: crie <code>feature-a</code>, faça 2 commits, volte para <code>main</code> e faça merge. Depois repita fazendo commit na <code>main</code> antes do merge, para ver a diferença entre avanço rápido (fast-forward) e commit de merge.</p>
+</section>
+
+<section id="s3">
+<h2>3. Desfazer erros: o que cada comando move</h2>
+<p>Clique no comando e veja quais lugares ele afeta. Quando a caixa fica vermelha, <b>o trabalho pode ser perdido</b>.</p>
+<div class="zones" id="uz"></div>
+<div class="btns" id="ub"></div>
+<div id="um" class="msg"></div>
+</section>
+
+<section id="s4">
+<h2>4. Cola de comandos</h2>
+<div class="cheat" id="ch"></div>
+<h3 style="margin-top:18px">Os 10 para decorar</h3>
+<div class="ten">
+<div><code>git status</code> — ver o que mudou</div><div><code>git add .</code> — preparar alterações</div>
+<div><code>git commit -m "msg"</code> — salvar versão</div><div><code>git push</code> — enviar ao GitHub</div>
+<div><code>git pull</code> — atualizar o projeto</div><div><code>git clone URL</code> — baixar projeto</div>
+<div><code>git switch -c nome</code> — criar branch</div><div><code>git switch main</code> — voltar à principal</div>
+<div><code>git merge nome</code> — juntar branch</div><div><code>git log --oneline</code> — ver histórico</div>
+</div>
+<p class="mut" style="margin-top:12px"><b>Git</b> é o controle de versões (roda no seu PC). <b>GitHub</b> é o site que hospeda os repositórios. Nunca envie senhas, tokens ou arquivo <code>.env</code>: coloque-os no <code>.gitignore</code>.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- 1. Os 4 lugares ---------- */
+let S;
+function say(id,t,e){const m=$(id);m.textContent=t;m.className='msg'+(e?' err':'')}
+function chips(n,l,c){return n?Array.from({length:n},()=>`<span class="chip ${c}">${l}</span>`).join(''):'<em>vazio</em>'}
+function cms(a,b){return a.map(c=>`<span class="cm ${b.includes(c)?'':'only'}">${c}</span>`).join('')}
+function draw1(){$('z0').innerHTML=chips(S.w,'app.py ✎','cw');$('z1').innerHTML=chips(S.s,'app.py ✓','cs');$('z2').innerHTML=cms(S.l,S.r);$('z3').innerHTML=cms(S.r,S.l);}
+function flash(i){document.querySelectorAll('#s1 .z').forEach((z,k)=>z.classList.toggle('on',i.includes(k)))}
+function reset1(){S={w:0,s:0,l:['C1'],r:['C1'],n:1};say('m1','Comece editando um arquivo.');flash([]);draw1()}
+function a1(a){
+ if(a=='edit'){S.w++;flash([0]);say('m1','Você alterou um arquivo. O Git percebeu (git status mostra em vermelho), mas ainda não guardou nada.')}
+ if(a=='add'){if(!S.w)return say('m1','Nada para adicionar: a pasta de trabalho está limpa. Edite algo primeiro.',1);S.s+=S.w;S.w=0;flash([0,1]);say('m1','git add copiou as alterações para o staging: você escolheu o que entrará no próximo commit.')}
+ if(a=='commit'){if(!S.s)return say('m1','nothing to commit: o staging está vazio. Use git add antes.',1);S.l.push('C'+(++S.n));S.s=0;flash([1,2]);say('m1','git commit transformou o staging em uma versão do histórico local. Ainda só você tem este commit.')}
+ if(a=='push'){if(S.r.some(c=>!S.l.includes(c)))return say('m1','! [rejected] O GitHub tem commits que você não tem. Faça git pull primeiro e depois git push.',1);
+  if(S.r.length==S.l.length)return say('m1','Everything up-to-date: não há commits novos para enviar.');S.r=S.l.slice();flash([2,3]);say('m1','git push enviou seus commits ao GitHub. Agora os outros podem baixá-los.')}
+ if(a=='pull'){const m=S.r.filter(c=>!S.l.includes(c));if(!m.length)return say('m1','Already up to date: você já tem tudo que está no GitHub.');S.l.push(...m);flash([3,2]);say('m1','git pull trouxe os commits do GitHub para o seu repositório local (e para a sua pasta).')}
+ if(a=='mate'){S.r.push('C'+(++S.n));flash([3]);say('m1','Um colega fez push. Agora o GitHub está “à frente” do seu PC. Se você tentar git push, será recusado.')}
+ draw1()}
+/* ---------- 2. Branches ---------- */
+let G,T;
+const LC=['var(--l)','var(--s)','var(--r)','var(--w)','var(--d)'];
+function reset2(){G={c:{C1:{id:'C1',p:[],lane:0,x:0,m:'Primeiro commit'}},b:{main:'C1'},lanes:['main'],head:'main',n:1,seq:0};T=['$ git init','$ git commit -m "Primeiro commit"'];say('m2','Você está na main, com 1 commit. Faça commits ou crie uma branch.');draw2()}
+function anc(id,s=new Set()){if(s.has(id))return s;s.add(id);G.c[id].p.forEach(p=>anc(p,s));return s}
+function a2(a){const h=G.head,tip=G.b[h];
+ if(a=='commit'){const id='C'+(++G.n);G.c[id]={id,p:[tip],lane:G.lanes.indexOf(h),x:++G.seq,m:'Commit na '+h};G.b[h]=id;T.push('$ git commit -m "Commit na '+h+'"');say('m2','Novo commit '+id+'. A etiqueta “'+h+'” andou junto com você, porque é a branch atual (HEAD).')}
+ if(a=='new'){const n=$('nb').value.trim();if(!/^[\w\-\/]+$/.test(n))return say('m2','Use letras, números, - ou _ no nome.',1);
+  if(G.b[n])return say('m2','fatal: a branch '+n+' já existe. Escolha outro nome.',1);G.b[n]=tip;G.lanes.push(n);G.head=n;T.push('$ git switch -c '+n);say('m2','Criou a etiqueta “'+n+'” no mesmo commit e entrou nela. Criar branch não copia nada: é só um ponteiro novo.');$('nb').value='feature-'+String.fromCharCode(97+G.lanes.length-1)}
+ if(a=='sw'){const n=$('sw').value;if(n==h)return say('m2','Already on '+n+'.');G.head=n;T.push('$ git switch '+n);say('m2','O HEAD agora aponta para “'+n+'”. Os próximos commits vão para ela.')}
+ if(a=='merge'){const n=$('mg').value;if(!n)return say('m2','Crie outra branch para poder fazer merge.',1);const t=G.b[n];T.push('$ git merge '+n);
+  if(anc(tip).has(t))say('m2','Already up to date: “'+n+'” não tem nada que a branch atual já não tenha.');
+  else if(anc(t).has(tip)){G.b[h]=t;say('m2','Fast-forward: a branch atual não andou desde a divisão, então o Git só moveu a etiqueta para frente. Nenhum commit novo.')}
+  else{const id='C'+(++G.n);G.c[id]={id,p:[tip,t],lane:G.lanes.indexOf(h),x:++G.seq,m:'Merge de '+n+' em '+h};G.b[h]=id;say('m2','As duas branches evoluíram, então o Git criou um commit de merge com 2 pais (note as duas linhas chegando nele).')}}
+ draw2()}
+function draw2(){
+ const X=i=>46+i*58,Y=l=>40+l*54,W=Math.max(420,X(G.seq)+90),H=Math.max(140,Y(G.lanes.length-1)+50);
+ let s='';Object.values(G.c).forEach(c=>c.p.forEach((pid,i)=>{const p=G.c[pid],col=LC[(i?p.lane:c.lane)%5],mx=(X(p.x)+X(c.x))/2;
+  s+=`<path d="M${X(p.x)} ${Y(p.lane)} C${mx} ${Y(p.lane)} ${mx} ${Y(c.lane)} ${X(c.x)} ${Y(c.lane)}" fill="none" stroke="${col}" stroke-width="3"/>`}));
+ Object.values(G.c).forEach(c=>{s+=`<circle cx="${X(c.x)}" cy="${Y(c.lane)}" r="15" fill="${LC[c.lane%5]}"/><text x="${X(c.x)}" y="${Y(c.lane)+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${c.id}</text>`});
+ const k={};Object.keys(G.b).forEach(n=>{const t=G.b[n];k[t]=(k[t]||0);const c=G.c[t];
+  s+=`<text x="${X(c.x)}" y="${Y(c.lane)-22-k[t]*15}" text-anchor="middle" font-size="12" font-weight="${n==G.head?800:500}" fill="${LC[G.lanes.indexOf(n)%5]}">${n==G.head?'HEAD → ':''}${n}</text>`;k[t]++});
+ const g=$('g');g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.setAttribute('width',W);g.setAttribute('height',H);g.innerHTML=s;
+ const opts=a=>a.map(n=>`<option>${n}</option>`).join('');$('sw').innerHTML=opts(G.lanes);$('sw').value=G.head;$('mg').innerHTML=opts(G.lanes.filter(n=>n!=G.head));
+ $('t2').textContent=T.slice(-8).join('\n');
+ $('lg').textContent=[...anc(G.b[G.head])].map(i=>G.c[i]).sort((a,b)=>b.x-a.x).map(c=>c.id+'  '+c.m).join('\n')}
+/* ---------- 3. Desfazer ---------- */
+const ZN=['① Pasta de trabalho','② Staging','③ Repositório local','④ GitHub'],ZC=['cw','cs','cl','cr'];
+const U=[
+['git restore arq.py',[0],1,'Descarta as edições da pasta e volta o arquivo ao que estava no staging/último commit. As edições NÃO voltam: é definitivo.'],
+['git restore --staged arq.py',[1,0],0,'Tira o arquivo do staging, mas mantém suas edições na pasta de trabalho. Seguro: é o “desfazer” do git add.'],
+['git reset --soft HEAD~1',[2,1],0,'Desfaz o último commit e devolve as alterações para o staging. Seguro, ideal para corrigir a mensagem ou esquecimentos (antes do push).'],
+['git reset --hard HEAD',[0,1],1,'Zera pasta de trabalho e staging para o último commit. Tudo que não foi commitado é perdido para sempre.'],
+['git revert HEAD',[2],0,'Cria um NOVO commit que desfaz o anterior, sem apagar histórico. É o jeito certo quando o commit já foi para o GitHub.']];
+$('uz').innerHTML=ZN.map((n,i)=>`<div class="z ${ZC[i]}" id="u${i}"><h3>${n}</h3></div>`).join('');
+$('ub').innerHTML=U.map((u,i)=>`<button class="${u[2]?'b-d':'b-l'}" onclick="au(${i})">${u[0]}</button>`).join('');
+function au(i){const u=U[i];[0,1,2,3].forEach(z=>{const e=$('u'+z);e.classList.toggle('on',u[1].includes(z));e.classList.toggle('cd',u[2]&&u[1].includes(z));e.classList.toggle(ZC[z],!(u[2]&&u[1].includes(z)))});say('um',(u[2]?'⚠ PERIGO. ':'✔ Seguro. ')+u[3],u[2])}
+say('um','Escolha um comando acima.');
+/* ---------- 4. Cola ---------- */
+const CH=[['Configuração (uma vez)','cs',[['git --version','ver versão'],['git config --global user.name "Nome"','seu nome'],['git config --global user.email "e-mail"','seu e-mail'],['git config --list','ver configs']]],
+['Criar ou baixar','cr',[['git init','iniciar na pasta'],['git clone URL','baixar do GitHub'],['git remote -v','ver remotos'],['git remote add origin URL','conectar ao GitHub'],['git remote set-url origin URL','trocar endereço']]],
+['Dia a dia','cl',[['git status','situação'],['git add .','preparar tudo'],['git add arq.py','preparar um'],['git commit -m "msg"','salvar versão'],['git push','enviar'],['git pull','atualizar']]],
+['Branches','cl',[['git branch','listar'],['git switch -c nome','criar e entrar'],['git switch nome','mudar'],['git merge nome','juntar na atual'],['git branch -d nome','apagar (já mesclada)']]],
+['Histórico','cs',[['git log --oneline','resumo'],['git diff','o que mudou'],['git diff --staged','o que está no staging'],['git show','último commit']]],
+['Desfazer','cd',[['git restore arq','descarta edições'],['git restore --staged arq','tira do staging'],['git reset --soft HEAD~1','desfaz commit'],['git reset --hard HEAD','zera tudo ⚠'],['git revert HEAD','desfaz com novo commit']]],
+['GitHub e remoto','cr',[['git fetch','busca sem juntar'],['git pull','busca e junta'],['git push -u origin main','publica e rastreia'],['git push origin branch','envia uma branch']]],
+['Extras úteis','cw',[['git stash','guarda edições de lado'],['git stash pop','traz de volta'],['git commit --amend','corrige último commit'],['git restore --source=HEAD~1 arq','arquivo de commit antigo']]]];
+$('ch').innerHTML=CH.map(c=>`<div class="cc ${c[1]}"><h3>${c[0]}</h3>${c[2].map(r=>`<div><code>${r[0]}</code><span>${r[1]}</span></div>`).join('')}</div>`).join('');
+reset1();reset2();
+</script>
+</body>
+</html>
