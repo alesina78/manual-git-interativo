@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Git na prática: manual resumido com desenhos</title>
+<meta name="claude:search" content="Manual resumido de Git e GitHub em português, para iniciantes. Usa desenhos coloridos: os quatro lugares do código, o ciclo diário (status, add, commit, push), branches e merge, como desfazer erros e os 10 comandos essenciais.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f7f7f4;--fg:#1d1d1b;--mut:#5d5d58;--card:#fff;--bd:#dcdcd4;--w:#b45309;--s:#1d6fd1;--l:#15803d;--r:#7e3ac1;--d:#c4281c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161614;--fg:#eeeee9;--mut:#a5a59d;--card:#21211e;--bd:#3a3a35;--w:#f59e3b;--s:#5aa2ff;--l:#4ade80;--r:#b98cf5;--d:#ff6b5e}}
+:root[data-theme="dark"]{--bg:#161614;--fg:#eeeee9;--mut:#a5a59d;--card:#21211e;--bd:#3a3a35;--w:#f59e3b;--s:#5aa2ff;--l:#4ade80;--r:#b98cf5;--d:#ff6b5e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 50px}
+h1{font-size:1.9rem;margin:.2em 0}h2{font-size:1.25rem;margin:0 0 .3em}p{margin:.4em 0}.mut{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:16px 0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;font-weight:600}
+svg{width:100%;height:auto;display:block}svg text{font-family:system-ui,sans-serif;fill:var(--fg)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:.82rem;border:1.5px solid;margin:2px}
+.cw{color:var(--w);border-color:var(--w)}.cs{color:var(--s);border-color:var(--s)}.cl{color:var(--l);border-color:var(--l)}.cr{color:var(--r);border-color:var(--r)}.cd{color:var(--d);border-color:var(--d)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+.step{flex:1 1 150px;border:2px solid;border-radius:12px;padding:10px;text-align:center}
+.step b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:.95rem}.step small{color:var(--mut)}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}.tbl td{padding:7px 6px;border-top:1px dashed var(--bd);vertical-align:top}
+.ten{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 16px;counter-reset:n}
+.ten div{padding:4px 0}.ten div:before{counter-increment:n;content:counter(n);display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--s);color:#fff;font-weight:700;font-size:.78rem;margin-right:8px}
+.tip{border-left:5px solid var(--w);background:color-mix(in srgb,var(--w) 10%,transparent);padding:8px 12px;border-radius:6px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌿 Git na prática</h1>
+<p class="mut">Manual resumido, com desenhos. Cores fixas em todo o guia:</p>
+<p><span class="pill cw">Amarelo: onde você edita</span><span class="pill cs">Azul: preparado (staging)</span><span class="pill cl">Verde: salvo no histórico</span><span class="pill cr">Roxo: GitHub</span><span class="pill cd">Vermelho: perigo</span></p>
+
+<section>
+<h2>1. O que é cada coisa</h2>
+<svg viewBox="0 0 760 150" role="img" aria-label="Git no seu computador, GitHub na nuvem">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" style="fill:var(--mut)"/></marker></defs>
+<rect x="20" y="25" width="250" height="100" rx="14" fill="none" stroke="var(--l)" stroke-width="3"/>
+<text x="145" y="62" text-anchor="middle" font-size="20" font-weight="700">💻 Seu computador</text><text x="145" y="90" text-anchor="middle" font-size="15">Git = controle de versões</text><text x="145" y="110" text-anchor="middle" font-size="13" style="fill:var(--mut)">histórico de cada arquivo</text>
+<rect x="490" y="25" width="250" height="100" rx="14" fill="none" stroke="var(--r)" stroke-width="3"/>
+<text x="615" y="62" text-anchor="middle" font-size="20" font-weight="700">☁️ GitHub</text><text x="615" y="90" text-anchor="middle" font-size="15">site que hospeda repositórios</text><text x="615" y="110" text-anchor="middle" font-size="13" style="fill:var(--mut)">backup e trabalho em equipe</text>
+<path d="M275 62H485" stroke="var(--mut)" stroke-width="2.5" marker-end="url(#a)"/><path d="M485 98H275" stroke="var(--mut)" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="380" y="52" text-anchor="middle" font-size="14" font-weight="700">git push</text><text x="380" y="120" text-anchor="middle" font-size="14" font-weight="700">git pull</text>
+</svg>
+<p><b>Git</b> roda no seu PC e guarda versões. <b>GitHub</b> é a nuvem onde você publica e compartilha. Você usa os dois juntos.</p>
+</section>
+
+<section>
+<h2>2. Os 4 lugares do código</h2>
+<p>Cada comando é uma seta que leva suas alterações de um lugar para o próximo.</p>
+<svg viewBox="0 0 780 220" role="img" aria-label="Pasta de trabalho, staging, repositório local e GitHub">
+<defs><marker id="b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" style="fill:var(--mut)"/></marker></defs>
+<g stroke-width="3" fill="none">
+<rect x="8" y="20" width="160" height="110" rx="12" stroke="var(--w)"/><rect x="208" y="20" width="160" height="110" rx="12" stroke="var(--s)"/>
+<rect x="408" y="20" width="160" height="110" rx="12" stroke="var(--l)"/><rect x="608" y="20" width="160" height="110" rx="12" stroke="var(--r)"/></g>
+<g text-anchor="middle" font-weight="700" font-size="15"><text x="88" y="50" style="fill:var(--w)">① Pasta</text><text x="288" y="50" style="fill:var(--s)">② Staging</text><text x="488" y="50" style="fill:var(--l)">③ Repositório</text><text x="688" y="50" style="fill:var(--r)">④ GitHub</text></g>
+<g text-anchor="middle" font-size="12.5"><text x="88" y="80">onde você edita</text><text x="88" y="98">no VS Code</text><text x="288" y="80">a “caixa” do que</text><text x="288" y="98">vai no commit</text><text x="488" y="80">histórico salvo</text><text x="488" y="98">no seu PC</text><text x="688" y="80">cópia na nuvem</text><text x="688" y="98">compartilhada</text></g>
+<g stroke="var(--mut)" stroke-width="2.5" marker-end="url(#b)"><path d="M172 75H204"/><path d="M372 75H404"/><path d="M572 75H604"/></g>
+<g text-anchor="middle" font-size="13" font-weight="700"><text x="188" y="64">add</text><text x="388" y="64">commit</text><text x="588" y="64">push</text></g>
+<path d="M688 135V190H88V138" fill="none" stroke="var(--r)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<text x="388" y="184" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--r)">git pull (traz do GitHub para o PC)</text>
+</svg>
+</section>
+
+<section>
+<h2>3. O ciclo do dia a dia</h2>
+<div class="flow">
+<div class="step cw"><b>1. git status</b><small>ver o que mudou</small></div>
+<div class="step cs"><b>2. git add .</b><small>preparar tudo</small></div>
+<div class="step cl"><b>3. git commit -m "msg"</b><small>salvar a versão</small></div>
+<div class="step cr"><b>4. git push</b><small>enviar ao GitHub</small></div>
+</div>
+<p class="tip"><b>Dica:</b> comece o dia com <code>git pull</code> para pegar o que os colegas enviaram. Escreva mensagens curtas que dizem o que mudou, por exemplo “Corrige cálculo do ASO”.</p>
+</section>
+
+<section>
+<h2>4. Branch e merge</h2>
+<p>Branch é uma linha paralela para trabalhar sem mexer na <code>main</code>. Quando termina, você junta de volta com <code>merge</code>.</p>
+<svg viewBox="0 0 760 190" role="img" aria-label="Branch feature saindo da main e voltando em um merge">
+<g fill="none" stroke-width="4"><path d="M60 50H520" stroke="var(--l)"/><path d="M160 50C200 50 200 130 250 130H350" stroke="var(--s)"/><path d="M350 130C440 130 420 50 460 50" stroke="var(--s)"/><path d="M520 50H700" stroke="var(--l)"/></g>
+<g font-size="12" font-weight="700" text-anchor="middle" fill="#fff">
+<circle cx="60" cy="50" r="16" fill="var(--l)"/><text x="60" y="54" style="fill:#fff">C1</text>
+<circle cx="160" cy="50" r="16" fill="var(--l)"/><text x="160" y="54" style="fill:#fff">C2</text>
+<circle cx="250" cy="130" r="16" fill="var(--s)"/><text x="250" y="134" style="fill:#fff">F1</text>
+<circle cx="350" cy="130" r="16" fill="var(--s)"/><text x="350" y="134" style="fill:#fff">F2</text>
+<circle cx="520" cy="50" r="16" fill="var(--l)"/><text x="520" y="54" style="fill:#fff">M</text>
+<circle cx="700" cy="50" r="16" fill="var(--l)"/><text x="700" y="54" style="fill:#fff">C5</text></g>
+<g font-size="13" font-weight="700" text-anchor="middle"><text x="110" y="25" style="fill:var(--l)">main</text><text x="300" y="168" style="fill:var(--s)">feature</text><text x="520" y="22">merge junta as duas</text></g>
+<text x="190" y="100" font-size="12" style="fill:var(--mut)">git switch -c feature</text>
+</svg>
+<p><code>git switch -c feature</code> cria e entra na branch. Depois: <code>git switch main</code> e <code>git merge feature</code>.</p>
+</section>
+
+<section>
+<h2>5. Desfazer erros</h2>
+<table class="tbl">
+<tr><td><code>git restore arq</code></td><td>Descarta edições da pasta. <span class="pill cd">perde o trabalho</span></td></tr>
+<tr><td><code>git restore --staged arq</code></td><td>Tira do staging e mantém as edições. <span class="pill cl">seguro</span></td></tr>
+<tr><td><code>git reset --soft HEAD~1</code></td><td>Desfaz o último commit, alterações voltam ao staging. <span class="pill cl">seguro</span></td></tr>
+<tr><td><code>git reset --hard HEAD</code></td><td>Zera tudo que não foi commitado. <span class="pill cd">perigo</span></td></tr>
+<tr><td><code>git revert HEAD</code></td><td>Cria um commit que desfaz o anterior. Use se já foi para o GitHub. <span class="pill cl">seguro</span></td></tr>
+</table>
+</section>
+
+<section>
+<h2>6. Os 10 comandos para decorar</h2>
+<div class="ten">
+<div><code>git status</code> ver o que mudou</div><div><code>git add .</code> preparar</div>
+<div><code>git commit -m "msg"</code> salvar</div><div><code>git push</code> enviar</div>
+<div><code>git pull</code> atualizar</div><div><code>git clone URL</code> baixar projeto</div>
+<div><code>git switch -c nome</code> criar branch</div><div><code>git switch main</code> voltar</div>
+<div><code>git merge nome</code> juntar</div><div><code>git log --oneline</code> histórico</div>
+</div>
+<p class="tip"><b>Segurança:</b> nunca envie senhas, tokens ou o arquivo <code>.env</code>. Liste-os no <code>.gitignore</code> antes do primeiro commit.</p>
+</section>
+</main>
+</body>
+</html>
